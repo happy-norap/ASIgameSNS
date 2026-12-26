@@ -286,48 +286,58 @@ const TREE = {
   }
 };
 
-/* ── 音楽:0 診断中 / 1 ASIになった後 / 2 結果。「音あり」を選ぶまで読み込まない ── */
+/* ── 音楽:0 診断中 / 1 ASIになった後 / 2 結果。「音あり」を選ぶまで読み込まない ──
+ * iPhoneでは、一度止めた曲を後から再開すると数秒で途切れることがある。そこで曲を丸ごと読み込み、音のデータとして鳴らす */
 const BGM = (() => {
   const SRC = [['1.mp3', 0.5], ['2.mp3', 0.8], ['3.mp3', 0.65]];   // 曲ごとの音量差をならす倍率
-  const web = /^https?:$/.test(location.protocol);                 // 直接開いたときは WebAudio を通せないので、要素の音量で調整する
-  let on = false, tr = null, ac = null, cur = -1, wid = 0;
-  function make() {
-    const C = window.AudioContext || window.webkitAudioContext; if (web && C) ac = new C();
-    tr = SRC.map(([src, vol]) => {
-      const el = new Audio(src), t = { el, vol, id: 0 }; el.loop = true; el.preload = 'auto'; el.preservesPitch = el.webkitPreservesPitch = false;
-      if (ac) { t.g = ac.createGain(); ac.createMediaElementSource(el).connect(t.g); t.g.connect(ac.destination); }
-      return t;
-    });
+  const AC = window.AudioContext || window.webkitAudioContext;
+  const web = /^https?:$/.test(location.protocol) && !!AC;         // ファイルを直接開いたときは読み込めないので、audio 要素で鳴らす
+  let on = false, ac = null, cur = -1, now = null, wid = 0; const data = [], buf = [];
+
+  /* 曲を読み込んで展開する。展開後は大きいので、今の曲と次の曲だけを持つ */
+  const bytes = (i) => data[i] || (data[i] = fetch(SRC[i][0]).then((r) => { if (!r.ok) throw r.status; return r.arrayBuffer(); }).catch((e) => { data[i] = null; throw e; }));
+  const load = (i) => buf[i] || (buf[i] = bytes(i).then((b) => {
+    let d = ac; try { d = new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(2, 1, 32000); } catch (e) { /* 使えなければ通常の展開 */ }
+    return new Promise((ok, ng) => d.decodeAudioData(b.slice(0), ok, ng));
+  }).catch((e) => { buf[i] = null; throw e; }));
+  const ramp = (g, to, ms) => { const t = ac.currentTime; g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(to, t + Math.max(0.02, ms / 1000)); };
+  function stop(ms) {
+    clearInterval(wid); const o = now; now = null; if (!o) return;
+    if (o.el) { if (!ms) { o.el.pause(); return; } const a = o.el.volume, t0 = performance.now(), id = setInterval(() => { const p = Math.min(1, (performance.now() - t0) / ms); o.el.volume = a * (1 - p); if (p === 1) { clearInterval(id); o.el.pause(); } }, 30); return; }
+    ramp(o.g.gain, 0, ms); try { o.src.stop(ac.currentTime + Math.max(0.03, ms / 1000 + 0.03)); } catch (e) { /* すでに停止 */ }
   }
-  function fade(t, to, ms, end) {
-    clearInterval(t.id); const get = () => (t.g ? t.g.gain.value : t.el.volume), set = (x) => { x = Math.min(1, Math.max(0, x)); if (t.g) t.g.gain.value = x; else t.el.volume = x; };
-    const a = get(), t0 = performance.now(); if (!ms) { set(to); if (end) end(); return; }
-    t.id = setInterval(() => { const p = Math.min(1, (performance.now() - t0) / ms); set(a + (to - a) * p); if (p === 1) { clearInterval(t.id); if (end) end(); } }, 30);
+  function begin(ms) {
+    const i = cur; if (!on || i < 0 || (now && now.i === i)) return;
+    if (!web) { const el = new Audio(SRC[i][0]); el.loop = true; el.volume = SRC[i][1]; el.preservesPitch = el.webkitPreservesPitch = false; stop(ms); now = { i, el }; el.play().catch(() => {}); return; }
+    load(i).then((b) => {
+      if (!on || cur !== i || (now && now.i === i)) return;
+      stop(ms); const src = ac.createBufferSource(), g = ac.createGain(); src.buffer = b; src.loop = true; g.gain.value = ms ? 0 : SRC[i][1]; src.connect(g); g.connect(ac.destination); src.start();
+      if (ms) ramp(g.gain, SRC[i][1], ms); now = { i, src, g };
+      const nx = (i + 1) % SRC.length; buf.forEach((_, k) => { if (k !== i && k !== nx) buf[k] = null; }); load(nx).catch(() => {});
+    }).catch(() => {});
   }
-  const go = (t, ms) => { clearInterval(wid); t.el.muted = false; t.el.playbackRate = 1; if (ms) fade(t, 0, 0); fade(t, t.vol, ms); t.el.play().catch(() => {}); };
+  const wake = () => { if (on && ac && !document.hidden && ac.state !== 'running') ac.resume().catch(() => {}); };
   const B = {
-    get on() { return on; }, get state() { return tr && tr.map((t) => ({ playing: !t.el.paused && !t.el.muted, at: t.el.currentTime, rate: t.el.playbackRate, vol: t.g ? t.g.gain.value : t.el.volume })); },
-    /* 必ずボタン操作の中で呼ぶ。後の場面の曲も、ここで一度鳴らす許可を取っておく(スマホ対策) */
+    get on() { return on; }, get state() { return { cur, now: now && now.i, ctx: ac && ac.state, vol: now && (now.g ? now.g.gain.value : now.el.volume), rate: now && (now.src ? now.src.playbackRate.value : now.el.playbackRate) }; },
+    /* 必ずボタン操作の中で呼ぶ(スマホで音を鳴らす許可を取るため) */
     set(v) {
-      on = v; if (!on) { if (tr) tr.forEach((t) => { clearInterval(t.id); t.el.pause(); }); clearInterval(wid); return; }
-      if (!tr) { make(); tr.forEach((t, i) => { if (i === cur) return; t.el.muted = true; t.el.play().then(() => { if (i !== cur) { t.el.pause(); t.el.currentTime = 0; } t.el.muted = false; }).catch(() => {}); }); }
-      if (ac) ac.resume(); if (cur >= 0) go(tr[cur], 200);
+      on = v; if (!on) { clearInterval(wid); if (ac) ac.suspend(); else if (now) now.el.pause(); return; }
+      if (web && !ac) { try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) { /* 対応していない端末 */ } ac = new AC(); }
+      wake(); if (now && now.i !== cur) stop(0); if (now && now.el) now.el.play().catch(() => {}); begin(0);
     },
-    play(i, ms = 0) {
-      const old = cur; cur = i; if (!on) return;
-      if (old >= 0 && old !== i) { const o = tr[old]; fade(o, 0, ms, () => o.el.pause()); }
-      tr[i].el.currentTime = 0; go(tr[i], ms);
-    },
-    cut() { clearInterval(wid); cur = -1; if (tr) tr.forEach((t) => { clearInterval(t.id); t.el.pause(); }); },
+    play(i, ms = 0) { cur = i; begin(ms); },
+    cut() { cur = -1; stop(0); },
     /* 数字の暴走に合わせ、揺れながら速く高くなっていく */
     warp(ms) {
-      if (!on || cur < 0) return; const e = tr[cur].el, t0 = performance.now(); clearInterval(wid);
-      wid = setInterval(() => { const x = performance.now() - t0, p = Math.min(1, x / ms); e.playbackRate = Math.max(0.4, 1 + p * p * 1.5 + Math.sin(x * 0.022) * 0.4 * p); }, 40);
+      if (!on || !now) return; const o = now, t0 = performance.now(); clearInterval(wid);
+      wid = setInterval(() => { const x = performance.now() - t0, p = Math.min(1, x / ms), r = Math.max(0.4, 1 + p * p * 1.5 + Math.sin(x * 0.022) * 0.4 * p); if (o.src) o.src.playbackRate.value = r; else o.el.playbackRate = r; }, 40);
     }
   };
-  document.addEventListener('visibilitychange', () => { if (!on || cur < 0) return; if (document.hidden) tr[cur].el.pause(); else tr[cur].el.play().catch(() => {}); });
+  document.addEventListener('visibilitychange', () => { if (!on) return; if (document.hidden) { if (ac) ac.suspend(); else if (now) now.el.pause(); } else { wake(); if (now && now.el) now.el.play().catch(() => {}); } });
+  for (const e of ['touchend', 'click']) document.addEventListener(e, wake, { passive: true });   // 電話などで音が止められても、次に触れたときに戻す
   return B;
 })();
+
 
 {
   const app = document.getElementById('app'), calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
