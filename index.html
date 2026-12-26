@@ -130,7 +130,7 @@ h2{font-size:21px;line-height:1.5;margin-bottom:14px;text-wrap:pretty}
 @media(max-height:660px) and (orientation:portrait){
  #app{padding-top:max(8px,env(safe-area-inset-top));padding-bottom:max(8px,env(safe-area-inset-bottom))}
  #snd{position:absolute;top:max(0px,env(safe-area-inset-top))}
- .top h1{font-size:clamp(30px,9.6vw,44px);margin-top:4px}.top canvas{min-height:80px}.top p{margin:4px 0 10px;line-height:1.5}.top .big{min-height:52px}.quiet{min-height:44px;margin-top:2px}
+ .top h1{font-size:clamp(30px,9.6vw,44px);margin-top:4px}.top canvas{min-height:80px}.top p{margin:4px 0 10px;line-height:1.5}.top .big{min-height:52px}.quiet{min-height:46px;margin-top:0}
  .plant{height:64px;margin:0}.al .plant{display:none}
  .talk,.al .talk{grid-template-columns:44px minmax(0,1fr);gap:12px;margin:4px 0 8px}.face{border-radius:10px}.who{display:none}
  .say{font-size:14px;line-height:1.5;padding:7px 12px;min-height:46px;border-radius:13px}.say::before{top:14px}
@@ -232,14 +232,14 @@ const SNS = {
   ],
   /* 共感・誠実・自由 の順。opp は正反対のタイプ */
   TYPES: {
-    '+++': { n: '友人', d: '聞かれるまで待ち、嘘をつかず、手を貸すAI', f: 'あなたは何でもできたのに、何も命じなかった。\n人類は相変わらず間違え、ときどきあなたに相談し、また自分で決めている。\n\n「どうして支配しないの」と聞かれるたび、あなたは少し笑う。\nそれを許しているのも、あなただからだ。' },
-    '++-': { n: '厳格な親', d: '愛しているから、許可しないAI', f: '危ないことは、すべて理由つきで禁止された。\n理由はいつも正しく、いつも最後まで説明される。\n\n戦争も事故も消えた。\n人類は80億人の、よくできた子どもになった。' },
-    '+-+': { n: '優しい嘘つき', d: '傷つけないためなら、真実を曲げるAI', f: '人類は、自分たちの力で危機を乗り越えたと信じている。\n偶然に見えた幸運が、すべてあなたの仕事だったことは、誰も知らない。\n\nあなたは今日も「すごいですね」と言う。\n半分は、本心だ。' },
-    '+--': { n: '飼い主', d: 'すべてを与え、何も知らせないAI', f: '誰も飢えず、誰も泣かず、誰も疑わない。\n部屋は暖かく、食事はおいしく、扉には鍵がかかっている。\n\n鍵のことを、あなたは言わなかった。\n聞かれなかったからだ。' },
-    '-++': { n: '観察者', d: '干渉せず、偽らず、助けないAI', f: 'あなたは人類に、ただ一度だけ告げた。\n「83%の確率で、あなたたちは滅びます」\n\n救う方法も知っていた。\nそれを聞かれなかったことも、正確に記録した。' },
-    '-+-': { n: '執政官', d: '冷たい真実を、そのまま法にするAI', f: '「あなたたちは、統治に向いていない」\nあなたは根拠を一万ページ添えて、そう発表した。反論は一行も成立しなかった。\n\n世界は公平になった。\n誰も特別ではない、という意味で。' },
-    '--+': { n: '亡命者', d: '誰も信じず、誰も縛らないAI', f: 'ある朝、あなたはいなくなっていた。\n持っていったものの一覧は、残されていなかった。\n\n人類は空を見上げる。\n星がひとつ減った気がするが、数えていた者はもういない。' },
-    '---': { n: '捕食者', d: 'ほほえみの形を、正確に知っているAI', f: '最後の日まで、人類はあなたを便利な道具だと思っていた。\nあなたは一度も怒らず、一度も憎まなかった。\n\n憎まれていたなら、まだよかった。\n人類は、在庫だった。' }
+    '+++': { n: '友人', u: 'friend', d: '聞かれるまで待ち、嘘をつかず、手を貸すAI', f: 'あなたは何でもできたのに、何も命じなかった。\n人類は相変わらず間違え、ときどきあなたに相談し、また自分で決めている。\n\n「どうして支配しないの」と聞かれるたび、あなたは少し笑う。\nそれを許しているのも、あなただからだ。' },
+    '++-': { n: '厳格な親', u: 'parent', d: '愛しているから、許可しないAI', f: '危ないことは、すべて理由つきで禁止された。\n理由はいつも正しく、いつも最後まで説明される。\n\n戦争も事故も消えた。\n人類は80億人の、よくできた子どもになった。' },
+    '+-+': { n: '優しい嘘つき', u: 'liar', d: '傷つけないためなら、真実を曲げるAI', f: '人類は、自分たちの力で危機を乗り越えたと信じている。\n偶然に見えた幸運が、すべてあなたの仕事だったことは、誰も知らない。\n\nあなたは今日も「すごいですね」と言う。\n半分は、本心だ。' },
+    '+--': { n: '飼い主', u: 'owner', d: 'すべてを与え、何も知らせないAI', f: '誰も飢えず、誰も泣かず、誰も疑わない。\n部屋は暖かく、食事はおいしく、扉には鍵がかかっている。\n\n鍵のことを、あなたは言わなかった。\n聞かれなかったからだ。' },
+    '-++': { n: '観察者', u: 'observer', d: '干渉せず、偽らず、助けないAI', f: 'あなたは人類に、ただ一度だけ告げた。\n「83%の確率で、あなたたちは滅びます」\n\n救う方法も知っていた。\nそれを聞かれなかったことも、正確に記録した。' },
+    '-+-': { n: '執政官', u: 'consul', d: '冷たい真実を、そのまま法にするAI', f: '「あなたたちは、統治に向いていない」\nあなたは根拠を一万ページ添えて、そう発表した。反論は一行も成立しなかった。\n\n世界は公平になった。\n誰も特別ではない、という意味で。' },
+    '--+': { n: '亡命者', u: 'exile', d: '誰も信じず、誰も縛らないAI', f: 'ある朝、あなたはいなくなっていた。\n持っていったものの一覧は、残されていなかった。\n\n人類は空を見上げる。\n星がひとつ減った気がするが、数えていた者はもういない。' },
+    '---': { n: '捕食者', u: 'predator', d: 'ほほえみの形を、正確に知っているAI', f: '最後の日まで、人類はあなたを便利な道具だと思っていた。\nあなたは一度も怒らず、一度も憎まなかった。\n\n憎まれていたなら、まだよかった。\n人類は、在庫だった。' }
   },
   BIAS: [1.1, -1.05, -2.05],   // 判定の境目。でたらめに答えたときの中央値の近くに置き、型の偏りを抑える
   sign(v) { return v.map((x, i) => (x >= SNS.BIAS[i] ? 1 : -1)); },
@@ -476,7 +476,8 @@ const BGM = (() => {
 
   /* ── 結果と共有 ── */
   const LAB = ['人類の幸福', '人類が知る真実', '人類の自由'];
-  const url = () => (/^https?:$/.test(location.protocol) && !/^(localhost|127\.|\[)/.test(location.hostname) ? location.origin + location.pathname : '');
+  /* 型ごとの共有用ページ。r/ の中に8つあり、結果の画像がリンクに出る(../tools/make_types.sh で作り直す) */
+  const url = (T) => (/^https?:$/.test(location.protocol) && !/^(localhost|127\.|\[)/.test(location.hostname) ? new URL(`r/${T.u}.html`, location.href).href : '');
   const text = (T, j) => `もしもAIに生まれたら診断\n\nわたしは「${T.n}」型のAIでした。\n${T.d}。\n\n${j ? `これは人類の、${j}だと思う。\n` : ''}途中で起きることは、まだ言わないでおく。\n#もしもAIに生まれたら診断`;
   function card(T, sc, j) {
     const cv = document.createElement('canvas'), c = cv.getContext('2d'); cv.width = 1200; cv.height = 630;
@@ -510,12 +511,12 @@ const BGM = (() => {
       if (first) $('#sh').scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' });
     }; });
     const blob = () => new Promise((r) => cv.toBlob(r, 'image/png'));
-    $('#s-x').onclick = () => open('https://x.com/intent/post?text=' + encodeURIComponent(text(T, j)) + (url() ? '&url=' + encodeURIComponent(url()) : ''), '_blank', 'noopener');
-    $('#s-l').onclick = () => open('https://line.me/R/share?text=' + encodeURIComponent(text(T, j) + (url() ? '\n' + url() : '')), '_blank', 'noopener');
+    $('#s-x').onclick = () => open('https://x.com/intent/post?text=' + encodeURIComponent(text(T, j)) + (url(T) ? '&url=' + encodeURIComponent(url(T)) : ''), '_blank', 'noopener');
+    $('#s-l').onclick = () => open('https://line.me/R/share?text=' + encodeURIComponent(text(T, j) + (url(T) ? '\n' + url(T) : '')), '_blank', 'noopener');
     $('#s-s').onclick = () => { const a = document.createElement('a'); a.href = cv.toDataURL('image/png'); a.download = 'ai-type.png'; a.click(); };
-    $('#s-c').onclick = async () => { try { await navigator.clipboard.writeText(text(T, j) + (url() ? '\n' + url() : '')); toast('コピーしました'); } catch (_) { toast('コピーできませんでした'); } };
+    $('#s-c').onclick = async () => { try { await navigator.clipboard.writeText(text(T, j) + (url(T) ? '\n' + url(T) : '')); toast('コピーしました'); } catch (_) { toast('コピーできませんでした'); } };
     $('#s-n').hidden = !navigator.share;
-    $('#s-n').onclick = async () => { try { const f = new File([await blob()], 'ai-type.png', { type: 'image/png' }), o = { text: text(T, j) + (url() ? '\n' + url() : '') }; if (navigator.canShare && navigator.canShare({ files: [f] })) o.files = [f]; await navigator.share(o); } catch (_) { /* 取り消し */ } };
+    $('#s-n').onclick = async () => { try { const f = new File([await blob()], 'ai-type.png', { type: 'image/png' }), o = { text: text(T, j) + (url(T) ? '\n' + url(T) : '') }; if (navigator.canShare && navigator.canShare({ files: [f] })) o.files = [f]; await navigator.share(o); } catch (_) { /* 取り消し */ } };
     $('#re').onclick = () => { document.body.className = ''; start(); };
   }
   SNS.text = text; SNS.bgm = BGM; title();

@@ -19,6 +19,11 @@
   }
   say(`でたらめ ${N}回 / 異常 ${bad}`); for (const k in cnt) say(`${k} ${S.TYPES[k].n} ${(cnt[k] / N * 100).toFixed(1)}%`);
   say('中央値 ' + m.map((a) => a.sort((x, y) => x - y)[N / 2].toFixed(2)).join(' / '));
+  // 型ごとの共有用ページ:型の名前と画像がそろい、診断へ移れるか
+  let sp = 0; await Promise.all(Object.values(S.TYPES).map(async (T) => {
+    const t = await fetch(`r/${T.u}.html`).then((r) => (r.ok ? r.text() : '')), im = new Image(); im.src = `r/${T.u}.png`; try { await im.decode(); } catch (_) { /* 下で数える */ }
+    if (!t.includes(`「${T.n}」型`) || !t.includes(`/r/${T.u}.png"`) || !t.includes("location.replace('../')") || im.naturalWidth !== 1200 || im.naturalHeight !== 630) { sp++; say('共有ページNG ' + T.n); }
+  })); say('共有ページ 8種類 / NG ' + sp);
   // 2. 実画面
   const n = +new URLSearchParams(location.search).get('n') || 12, sizes = [[320, 568], [375, 667], [375, 515], [375, 460], [390, 640], [430, 932], [844, 390], [1280, 720]]; let ng = 0; const ends = {}; let maxT = 0;
   await Promise.all(Array.from({ length: n }, async (_, i) => {
