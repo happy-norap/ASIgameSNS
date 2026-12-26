@@ -11,6 +11,7 @@
 ## ファイル
 - `index.html` 本体
 - `1.mp3` `2.mp3` `3.mp3` 音楽(Sunoで制作)
+- `ogp.png` SNSにリンクを貼ったときの画像
 - `test.html` 動作確認用
 
 ## 公開(GitHub Pages)
