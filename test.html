@@ -20,7 +20,7 @@
   say(`でたらめ ${N}回 / 異常 ${bad}`); for (const k in cnt) say(`${k} ${S.TYPES[k].n} ${(cnt[k] / N * 100).toFixed(1)}%`);
   say('中央値 ' + m.map((a) => a.sort((x, y) => x - y)[N / 2].toFixed(2)).join(' / '));
   // 2. 実画面
-  const n = +new URLSearchParams(location.search).get('n') || 12, sizes = [[320, 568], [375, 667], [430, 932], [844, 390], [1280, 720]]; let ng = 0; const ends = {}; let maxT = 0;
+  const n = +new URLSearchParams(location.search).get('n') || 12, sizes = [[320, 568], [375, 667], [375, 515], [375, 460], [390, 640], [430, 932], [844, 390], [1280, 720]]; let ng = 0; const ends = {}; let maxT = 0;
   await Promise.all(Array.from({ length: n }, async (_, i) => {
     const [w, h] = sizes[i % sizes.length], f = await load(w, h), W = f.contentWindow, D = f.contentDocument, errs = [];
     W.addEventListener('error', (e) => errs.push(e.message));

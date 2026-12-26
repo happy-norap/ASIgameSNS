@@ -123,6 +123,25 @@ h2{font-size:21px;line-height:1.5;margin-bottom:14px;text-wrap:pretty}
 .fic{font-size:13px;color:var(--dim)}
 @media(max-height:600px){.plant{height:84px;margin:2px 0}h2{font-size:19px;margin-bottom:10px}.talk{margin-bottom:10px}.row{padding:3px 0}}
 @media(orientation:landscape) and (max-height:480px){.top canvas{min-height:120px}.top h1{font-size:32px}.top p{margin:6px 0 10px}.void h1{font-size:110px}.void{gap:8px}}
+/* 低い画面(Xなどアプリ内のブラウザ、小さなスマホ)。1画面に収まるように詰める */
+@media(max-height:700px) and (orientation:portrait){
+ .al .plant{height:52px;margin:2px 0}.al h2{margin-bottom:6px}.al .talk{margin-bottom:10px}.al .row{padding:3px 0}.al .end{margin-top:8px;min-height:52px}
+}
+@media(max-height:660px) and (orientation:portrait){
+ #app{padding-top:max(8px,env(safe-area-inset-top));padding-bottom:max(8px,env(safe-area-inset-bottom))}
+ #snd{position:absolute;top:max(0px,env(safe-area-inset-top))}
+ .top h1{font-size:clamp(30px,9.6vw,44px);margin-top:4px}.top canvas{min-height:80px}.top p{margin:4px 0 10px;line-height:1.5}.top .big{min-height:52px}.quiet{min-height:44px;margin-top:2px}
+ .plant{height:64px;margin:0}.al .plant{display:none}
+ .talk,.al .talk{grid-template-columns:44px minmax(0,1fr);gap:12px;margin:4px 0 8px}.face{border-radius:10px}.who{display:none}
+ .say{font-size:14px;line-height:1.5;padding:7px 12px;min-height:46px;border-radius:13px}.say::before{top:14px}
+ h2{font-size:18px;line-height:1.45;margin-bottom:8px}.opts{gap:8px}.opt{min-height:48px;padding:9px 16px;line-height:1.45}
+ .al h2{float:left;font-size:17px;line-height:28px;margin:0}.left{justify-content:flex-end;min-height:28px;margin:0 0 4px}.left i{display:none}.left span{font-size:17px}
+ .al .row{padding:1px 0;border-top-width:1px}.row b{font-size:16px;line-height:1.25}.row small{display:block;font-size:12px;line-height:1.35}.ctl button{width:44px;height:44px;font-size:22px}.ctl output{font-size:20px}
+ .al .end{min-height:46px;font-size:18px;margin-top:6px;position:static;box-shadow:none}
+ .void{gap:10px}.void h1{font-size:clamp(84px,27vw,120px)}.void p{font-size:17px;line-height:1.65}.void .big{min-height:50px}
+ .asi h2{font-size:20px;line-height:1.5}.asi .opt{font-size:17px}.note{margin:10px 0;line-height:1.7}
+}
+@media(max-height:530px) and (orientation:portrait){.plant{display:none}}
 @media(prefers-reduced-motion:reduce){.fade,.void .l,.eyes,.mouth{animation:none;opacity:1}}
 </style>
 </head>
