@@ -1,12 +1,13 @@
 <!DOCTYPE html>
 <html lang="ja"><meta charset="utf-8"><title>SNS版テスト</title>
-<!-- サーバー経由で開く。判定の分布と、実画面の通しプレイ(?n=件数) -->
+<!-- サーバー経由で開く。判定の分布と、実画面の通しプレイ(?n=件数&lang=言語) -->
 <body style="font:15px/1.6 monospace;padding:16px"><pre id="out">実行中</pre>
 <script>
 (async () => {
+  const lang = new URLSearchParams(location.search).get('lang') || 'ja', dir = lang === 'ja' ? '' : lang + '/';
   const out = document.getElementById('out'), lines = [], say = (t) => { lines.push(t); out.textContent = lines.join('\n'); };
   const wait = (ms) => new Promise((r) => setTimeout(r, ms)), R = (n) => Math.floor(Math.random() * n);
-  const load = (w, h) => new Promise((r) => { const f = document.createElement('iframe'); f.style.cssText = `width:${w}px;height:${h}px;border:1px solid`; f.onload = () => r(f); f.src = 'index.html'; document.body.append(f); });
+  const load = (w, h) => new Promise((r) => { const f = document.createElement('iframe'); f.style.cssText = `width:${w}px;height:${h}px;border:1px solid`; f.onload = () => r(f); f.src = 'index.html?lang=' + lang; document.body.append(f); });
   const f0 = await load(375, 667), S = f0.contentWindow.eval('SNS'); f0.remove();
   // 1. 判定の分布:粒も選択もでたらめ
   const N = 100000, cnt = {}; Object.keys(S.TYPES).forEach((k) => { cnt[k] = 0; }); const m = [[], [], []]; let bad = 0;
@@ -17,12 +18,14 @@
     cnt[S.key(v)]++; const a = S.lastIndex(v); if (a < 0) bad++;
     S.LAST.forEach((_, j) => { if (j !== a && !S.reason(log, v, j)) bad++; }); v.forEach((x, j) => m[j].push(x));
   }
+  { const bad2 = [], seen = (x, p) => { if (typeof x === 'string') { if ((!x && p !== 'U.am') || /undefined|NaN/.test(x) || (lang !== 'ja' && /[ぁ-んァ-ヶ]/.test(x))) bad2.push(p); } else if (x && typeof x === 'object') for (const k in x) seen(x[k], p + '.' + k); else if (x === undefined) bad2.push(p); };
+    seen(S.POOLS, 'q'); seen(S.TYPES, 'type'); seen(S.U, 'U'); seen(S.IDLE, 'idle'); seen(S.LAST, 'last'); if (S.lang !== lang) bad2.push('言語'); say(`言語 ${S.lang} / 文章の抜け ${bad2.length} ${bad2.join(' ')}`); }
   say(`でたらめ ${N}回 / 異常 ${bad}`); for (const k in cnt) say(`${k} ${S.TYPES[k].n} ${(cnt[k] / N * 100).toFixed(1)}%`);
   say('中央値 ' + m.map((a) => a.sort((x, y) => x - y)[N / 2].toFixed(2)).join(' / '));
   // 型ごとの共有用ページ:型の名前と画像がそろい、診断へ移れるか
   let sp = 0; await Promise.all(Object.values(S.TYPES).map(async (T) => {
-    const t = await fetch(`r/${T.u}.html`).then((r) => (r.ok ? r.text() : '')), im = new Image(); im.src = `r/${T.u}.png`; try { await im.decode(); } catch (_) { /* 下で数える */ }
-    if (!t.includes(`「${T.n}」型`) || !t.includes(`/r/${T.u}.png"`) || !t.includes("location.replace('../')") || im.naturalWidth !== 1200 || im.naturalHeight !== 630) { sp++; say('共有ページNG ' + T.n); }
+    const t = await fetch(`r/${dir}${T.u}.html`).then((r) => (r.ok ? r.text() : '')), im = new Image(); im.src = `r/${dir}${T.u}.png`; try { await im.decode(); } catch (_) { /* 下で数える */ }
+    if (!t.includes(T.d) || !t.includes(`/r/${dir}${T.u}.png"`) || !t.includes(lang === 'ja' ? "location.replace('../')" : `location.replace('../../?lang=${lang}')`) || im.naturalWidth !== 1200 || im.naturalHeight !== 630) { sp++; say('共有ページNG ' + T.n); }
   })); say('共有ページ 8種類 / NG ' + sp);
   // 2. 実画面
   const n = +new URLSearchParams(location.search).get('n') || 12, sizes = [[320, 568], [375, 667], [375, 515], [375, 460], [390, 640], [430, 932], [844, 390], [1280, 720]]; let ng = 0; const ends = {}; let maxT = 0;
@@ -41,7 +44,7 @@
     if (!done) errs.push('行き止まり'); if (!asi) errs.push('ASIなし');
     if (errs.length) { ng++; say(`NG ${w}x${h} ${[...new Set(errs)].join(' | ')}`); } f.remove();
   }));
-  for (const T of Object.values(S.TYPES)) maxT = Math.max(maxT, [...S.text(T, '敗北')].reduce((a, c) => a + (c.charCodeAt(0) < 256 ? 1 : 2), 0));
+  for (const T of Object.values(S.TYPES)) maxT = Math.max(maxT, [...S.text(T, S.U.j[1])].reduce((a, c) => a + (c.charCodeAt(0) < 256 ? 1 : 2), 0));
   say(`通しプレイ ${n}件 / NG ${ng} / 出た型 ${Object.keys(ends).length} / 投稿文の最長 ${maxT}(X上限280)`); say('完了');
 })();
 </script></body></html>
