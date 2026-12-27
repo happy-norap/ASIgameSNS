@@ -215,9 +215,11 @@ vi: {
 }
 };
 
-/* どの言語で出すか:URLの ?lang= → 端末の言語 → 英語 */
+/* どの言語で出すか:URLの ?lang= → 言語ごとの入口(en/ など) → 端末の言語 → 英語。検索ロボットには、本来の日本語のページを見せる */
 const pickLang = () => {
   const q = new URLSearchParams(location.search).get('lang'); if (q === 'ja' || LANGS[q]) return q;
+  const page = document.documentElement.dataset.lang; if (LANGS[page]) return page;
+  if (/bot|crawl|spider|slurp|inspectiontool/i.test(navigator.userAgent)) return 'ja';
   for (const x of navigator.languages || [navigator.language || 'ja']) {
     const c = x.toLowerCase(); if (c.startsWith('ja')) return 'ja'; if (c.startsWith('vi')) return 'vi'; if (/^(en|fil|tl)/.test(c)) return 'en';
     if (c.startsWith('zh')) return /hant|tw|hk|mo/.test(c) ? 'zh-hant' : 'zh-hans';

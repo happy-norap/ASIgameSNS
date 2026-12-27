@@ -6,6 +6,12 @@
 <title>もしもAIに生まれたら診断</title>
 <meta name="description" content="もしもあなたがAIに生まれたら、何型? 約3分の診断です。">
 <link rel="canonical" href="https://happy-norap.github.io/ASIgameSNS/">
+<link rel="alternate" hreflang="ja" href="https://happy-norap.github.io/ASIgameSNS/">
+<link rel="alternate" hreflang="en" href="https://happy-norap.github.io/ASIgameSNS/en/">
+<link rel="alternate" hreflang="zh-Hans" href="https://happy-norap.github.io/ASIgameSNS/zh-hans/">
+<link rel="alternate" hreflang="zh-Hant" href="https://happy-norap.github.io/ASIgameSNS/zh-hant/">
+<link rel="alternate" hreflang="vi" href="https://happy-norap.github.io/ASIgameSNS/vi/">
+<link rel="alternate" hreflang="x-default" href="https://happy-norap.github.io/ASIgameSNS/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="もしもAIに生まれたら診断">
 <meta property="og:title" content="もしもAIに生まれたら診断">
@@ -149,7 +155,7 @@ h2{font-size:21px;line-height:1.5;margin-bottom:14px;text-wrap:pretty}
 <body>
 <main id="app" tabindex="-1"></main>
 <button id="snd" aria-label="音" aria-pressed="false" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path class="w" d="M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/><path class="x" d="M17 9.5l5 5M22 9.5l-5 5"/></svg></button>
-<script src="lang.js?v=1"></script>
+<script src="lang.js?v=2"></script>
 <script>
 /* もしもAIに生まれたら診断(SEED SNS版の試作)。1ファイル完結・通信なし・保存なし
  * v = [共感, 誠実, 自由]。画面に依存しないルールは SNS にまとめ、test.html から呼ぶ */
@@ -388,7 +394,7 @@ const BGM = (() => {
   function title() {
     document.body.className = ''; s = { seed: 7, v: [0, 0, 0], step: 0, log: [], say: '' };
     show(`<div class="top fade"><h1>${U.h1}</h1><canvas data-n="380" data-r=".72" data-t="1" aria-hidden="true"></canvas><p>${U.lead}</p><button class="big" id="go">${U.go}</button><div class="foot"><button class="quiet" id="quiet">${U.quiet}</button>${(typeof LANGS === 'object') ? `<select id="lang" aria-label="Language">${[['ja', '日本語'], ...Object.entries(LANGS).map(([k, L]) => [k, L.label])].map(([k, n]) => `<option value="${k}"${k === SNS.lang ? ' selected' : ''}>${n}</option>`).join('')}</select>` : ''}</div></div>`);
-    if ($('#lang')) $('#lang').onchange = (e) => { const q = new URLSearchParams(location.search); q.set('lang', e.target.value); location.search = q; };
+    if ($('#lang')) $('#lang').onchange = (e) => { const k = e.target.value; location.href = new URL(k === 'ja' || location.protocol === 'file:' ? 'index.html?lang=' + k : k + '/', document.baseURI).href; };
     redraw(); snd.hidden = true; $('#go').onclick = () => { sound(true); start(); }; $('#quiet').onclick = start;
   }
   function start() {
@@ -503,7 +509,7 @@ const BGM = (() => {
   /* ── 結果と共有 ── */
   const LAB = U.lab;
   /* 型ごとの共有用ページ。r/ の中に8つあり、結果の画像がリンクに出る(../tools/make_types.sh で作り直す) */
-  const url = (T) => (/^https?:$/.test(location.protocol) && !/^(localhost|127\.|\[)/.test(location.hostname) ? new URL(`r/${ja ? '' : SNS.lang + '/'}${T.u}.html`, location.href).href : '');
+  const url = (T) => (/^https?:$/.test(location.protocol) && !/^(localhost|127\.|\[)/.test(location.hostname) ? new URL(`r/${ja ? '' : SNS.lang + '/'}${T.u}.html`, document.baseURI).href : '');
   const text = (T, j) => U.share(U.type(T.n), T.d, j);
   function card(T, sc, j) {
     const cv = document.createElement('canvas'), c = cv.getContext('2d'); cv.width = 1200; cv.height = 630;
